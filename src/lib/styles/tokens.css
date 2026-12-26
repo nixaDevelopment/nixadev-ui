@@ -2,6 +2,8 @@
 @import "tailwindcss/theme.css" layer(theme) prefix(nx);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(nx);
 @import "../components/CapsuleTabs/CapsuleTabs.css";
+@import "../components/CloseButton/CloseButton.css";
+@import "../components/Toast/Toast.css";
 
 :root {
   /* === Поверхности (чернично-графитовая база) === */

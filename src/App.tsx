@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import { Button, CapsuleTabs, NixaProvider } from "./lib";
+import { Button, CapsuleTabs, CloseButton, NixaProvider, useToast, XIcon } from "./lib";
 import type { CapsuleTabItem } from "./lib";
 
 const swatches = [
@@ -125,6 +125,38 @@ const disabledTabs: CapsuleTabItem[] = [
   { id: "c", label: "Тоже доступно" },
 ];
 
+/* --- Секция тестирования системы уведомлений useToast --- */
+
+function ToastDemo() {
+  const { toast } = useToast();
+
+  return (
+    <section style={{ marginBottom: 40 }}>
+      <h2 style={{ fontSize: 14, textTransform: "uppercase", letterSpacing: 1, color: "var(--nx-fg-subtle)", marginBottom: 16 }}>
+        Toast — уведомления (useToast)
+      </h2>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <Button onClick={() => toast("Нейтральное уведомление")}>default</Button>
+        <Button
+          onClick={() =>
+            toast.success({ title: "Успех", description: "Изменения сохранены" })
+          }
+        >
+          success
+        </Button>
+        <Button
+          onClick={() =>
+            toast.error({ title: "Ошибка", description: "Не удалось сохранить данные" })
+          }
+        >
+          error
+        </Button>
+        <Button onClick={() => toast.info("Полезная подсказка")}>info</Button>
+      </div>
+    </section>
+  );
+}
+
 export function App() {
   const [classicActive, setClassicActive] = useState("overview");
   const [dockActive, setDockActive] = useState("home");
@@ -145,7 +177,9 @@ export function App() {
   const [vBigIcon, setVBigIcon] = useState("home");
 
   return (
-    <NixaProvider>
+    <NixaProvider
+      toastPosition="top-center"
+    >
       <div style={{ padding: 48, maxWidth: 860, margin: "0 auto" }}>
         <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>
           @nixadevelopment/ui
@@ -191,6 +225,28 @@ export function App() {
           <div style={{ display: "flex", gap: 12 }}>
             <Button>Primary</Button>
             <Button variant="ghost">Ghost</Button>
+          </div>
+        </section>
+
+        <ToastDemo />
+
+        <section style={{ marginBottom: 40 }}>
+          <h2 style={{ fontSize: 14, textTransform: "uppercase", letterSpacing: 1, color: "var(--nx-fg-subtle)", marginBottom: 16 }}>
+            XIcon и CloseButton
+          </h2>
+          <p style={{ color: "var(--nx-fg-muted)", fontSize: 13, marginBottom: 16 }}>
+            Наведите курсор: иконка прорисовывается, кнопка реагирует на всю область.
+          </p>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
+            <XIcon size={18} />
+            <XIcon size={24} />
+            <XIcon size={32} duration={0.6} />
+            <span style={{ width: 1, height: 28, background: "var(--nx-border)" }} />
+            <CloseButton size="sm" aria-label="Закрыть (sm)" />
+            <CloseButton size="md" aria-label="Закрыть (md)" />
+            <CloseButton size="lg" aria-label="Закрыть (lg)" />
+            <CloseButton size={44} iconSize={20} aria-label="Закрыть (44px)" />
+            <CloseButton size="md" isAnimated={false} aria-label="Закрыть без анимации" />
           </div>
         </section>
 

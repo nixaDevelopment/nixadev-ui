@@ -1,0 +1,145 @@
+/*
+ * Toast — базовые (дефолтные) стили системы уведомлений.
+ *
+ * Оформление построено на токенах `--nx-*` и упаковано в слой `@layer components`,
+ * поэтому:
+ *   - Tailwind-утилиты (`nx:*`, слой `utilities`) и любые внешние классы всегда
+ *     переопределяют внешний вид без `!important`;
+ *   - через `toastClassNames` и `data-variant` внешний вид можно полностью
+ *     переопределить под любой дизайн.
+ *
+ * Кастомизируемые CSS-переменные (можно задать на любом предке):
+ *   --nx-toast-width  — максимальная ширина тоста (по умолчанию 380px)
+ *   --nx-toast-gap    — отступ между тостами в стеке
+ *   --nx-toast-z      — z-index вьюпорта
+ */
+@layer components {
+  /* === Вьюпорт (фиксированный контейнер поверх интерфейса) === */
+  .nx-toast-viewport {
+    position: fixed;
+    z-index: var(--nx-toast-z, 2147483000);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-toast-gap, 10px);
+    width: min(100%, var(--nx-toast-width, 380px));
+    padding: 16px;
+    pointer-events: none;
+  }
+
+  .nx-toast-viewport[data-position='top-center'] {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .nx-toast-viewport[data-position='top-right'] {
+    top: 0;
+    right: 0;
+    align-items: flex-end;
+    flex-direction: column-reverse;
+  }
+
+  .nx-toast-viewport[data-position='bottom-center'] {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: stretch;
+  }
+
+  .nx-toast-viewport[data-position='bottom-right'] {
+    bottom: 0;
+    right: 0;
+    align-items: flex-end;
+  }
+
+  /* === Тост === */
+  .nx-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
+    border-radius: var(--nx-radius, 12px);
+    background: var(--nx-surface-elevated, #1c1829);
+    color: var(--nx-fg, #f6f4fa);
+    box-shadow: var(--nx-shadow-card, 0 12px 32px -8px rgba(0, 0, 0, 0.55));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+  }
+
+  .nx-toast,
+  .nx-toast * {
+    box-sizing: border-box;
+  }
+
+  /* === Иконка варианта === */
+  .nx-toast__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    margin-top: 1px;
+    color: var(--nx-accent, #a864eb);
+  }
+
+  .nx-toast__icon > svg {
+    display: block;
+  }
+
+  /* === Текстовая часть === */
+  .nx-toast__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .nx-toast__title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: inherit;
+    word-break: break-word;
+  }
+
+  .nx-toast__description {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--nx-fg-muted, #9b92b0);
+    word-break: break-word;
+  }
+
+  /* === Кнопка закрытия ===
+   * Визуал целиком задаёт компонент `CloseButton` (класс `.nx-close-button`),
+   * здесь остаются только тост-специфичные правки положения. */
+  .nx-toast__close {
+    margin: -2px -2px 0 0;
+  }
+
+  /* === Варианты (data-variant) === */
+  .nx-toast[data-variant='success'] {
+    border-color: var(--nx-mint, #4ade80);
+  }
+  .nx-toast[data-variant='success'] .nx-toast__icon {
+    color: var(--nx-mint, #4ade80);
+  }
+
+  .nx-toast[data-variant='error'] {
+    border-color: var(--nx-coral, #fb7185);
+  }
+  .nx-toast[data-variant='error'] .nx-toast__icon {
+    color: var(--nx-coral, #fb7185);
+  }
+
+  .nx-toast[data-variant='info'] {
+    border-color: var(--nx-cyan, #5ce1e6);
+  }
+  .nx-toast[data-variant='info'] .nx-toast__icon {
+    color: var(--nx-cyan, #5ce1e6);
+  }
+}

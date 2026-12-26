@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
+import { useNixaConfig } from '../NixaProvider';
+import { fireSelectionHaptic } from '../../utils/haptic';
 
 /**
  * @file CapsuleTabs.tsx
@@ -13,7 +15,7 @@ import { m } from 'framer-motion';
  *  - пересчёт позиции привязан к `ResizeObserver` и смене `activeId`/`items`;
  *  - динамический «туман» по краям при горизонтальном скролле;
  *  - авто-центрирование активного таба при клике;
- *  - безопасный опциональный хаптик Telegram без внешних импортов;
+ *  - безопасный опциональный хаптик Telegram через общий util;
  *  - полная стилизация через `classNames` и `data-active` на кнопках.
  *
  * Компонент использует облегчённый `m` из framer-motion, поэтому должен
@@ -63,7 +65,10 @@ export interface CapsuleTabsProps {
   scrollable?: boolean;
   /** Показывать разделители между двумя неактивными соседними табами. */
   dividers?: boolean;
-  /** Включить тактильный отклик Telegram (если доступен). По умолчанию `true`. */
+  /**
+   * Включить тактильный отклик Telegram (если доступен). Если не задан,
+   * берётся глобальное значение `haptic` из `useNixaConfig()`.
+   */
   haptic?: boolean;
   /** Размер, передаваемый в иконку. По умолчанию `18`. */
   iconSize?: number | string;
@@ -85,31 +90,22 @@ const FOG_RANGE = 40;
 const cx = (...parts: Array<string | false | null | undefined>): string =>
   parts.filter(Boolean).join(' ');
 
-/** Безопасный вызов хаптика Telegram без внешних зависимостей. */
-const fireSelectionHaptic = (): void => {
-  if (typeof window === 'undefined') return;
-  const webApp = (
-    window as unknown as {
-      Telegram?: {
-        WebApp?: { HapticFeedback?: { selectionChanged?: () => void } };
-      };
-    }
-  ).Telegram?.WebApp;
-  webApp?.HapticFeedback?.selectionChanged?.();
-};
-
 export const CapsuleTabs: React.FC<CapsuleTabsProps> = ({
   items,
   activeId,
   onChange,
   scrollable = false,
   dividers = false,
-  haptic = true,
+  haptic,
   iconSize = 18,
   classNames,
   className,
   'aria-label': ariaLabel,
 }) => {
+  const config = useNixaConfig();
+  // Точечный проп переопределяет глобальный флаг из NixaProvider.
+  const isHaptic = haptic ?? config.haptic;
+
   const wrapperRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -203,7 +199,7 @@ export const CapsuleTabs: React.FC<CapsuleTabsProps> = ({
 
     if (item.id === activeId) return;
 
-    if (haptic) fireSelectionHaptic();
+    if (isHaptic) fireSelectionHaptic();
     onChange?.(item.id, item);
   };
 
