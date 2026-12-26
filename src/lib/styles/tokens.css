@@ -1,0 +1,10 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(nx);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(nx);
+
+:root {
+  --nx-bg: #111113;
+  --nx-fg: #f4f4f6;
+  --nx-accent: #6366f1;
+  --nx-radius: 10px;
+}

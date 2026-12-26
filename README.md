@@ -1,32 +1,71 @@
-# React + TypeScript + Vite
+# @nixadevelopment/ui
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React UI-компоненты от Nixa Development. Собраны на React 18/19, TypeScript и Tailwind CSS v4.
 
-Currently, two official plugins are available:
+## Установка
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Пакет публикуется в GitHub Packages. Настройте `.npmrc` в вашем проекте:
 
-## React Compiler
+```
+@nixadevelopment:registry=https://npm.pkg.github.com
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Затем установите пакет:
 
-## Expanding the Oxlint configuration
+```bash
+npm install @nixadevelopment/ui
+```
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Использование
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+Импортируйте компоненты и подключите стили один раз в точке входа приложения:
+
+```tsx
+import { Button } from '@nixadevelopment/ui';
+import '@nixadevelopment/ui/styles.css';
+
+export function App() {
+  return (
+    <>
+      <Button>Primary</Button>
+      <Button variant="ghost">Ghost</Button>
+    </>
+  );
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## API
+
+### `Button`
+
+Расширяет нативный `React.ButtonHTMLAttributes<HTMLButtonElement>`.
+
+| Prop      | Тип                    | По умолчанию | Описание           |
+| --------- | ---------------------- | ------------ | ------------------ |
+| `variant` | `'primary' \| 'ghost'` | `'primary'`  | Визуальный вариант |
+
+## Токены темы
+
+Стили определяют CSS-переменные с префиксом `nx`, которые можно переопределить в своём проекте:
+
+```css
+:root {
+  --nx-bg: #111113;
+  --nx-fg: #f4f4f6;
+  --nx-accent: #6366f1;
+  --nx-radius: 10px;
+}
+```
+
+## Разработка
+
+```bash
+npm install       # установка зависимостей
+npm run dev       # запуск демо-стенда (Vite)
+npm run build:lib # сборка библиотеки в dist/
+npm run lint      # линтинг через oxlint
+```
+
+## Лицензия
+
+GPL-3.0

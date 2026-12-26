@@ -5,10 +5,15 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nixaDevelopment"
+    "url": "https://github.com/nixaDevelopment/nixadev-ui"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -19,15 +24,19 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./styles.css": "./dist/index.css"
+    "./styles.css": "./dist/index.css",
+    "./package.json": "./package.json"
   },
   "publishConfig": {
-    "registry": "https://github.com/nixaDevelopment"
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
   },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:lib": "tsup src/lib/index.ts --format cjs,esm --dts --clean",
+    "build:lib": "tsup src/lib/index.ts --format cjs,esm --clean --external react --external react-dom && tsc -p tsconfig.lib.json && npm run build:css",
+    "build:css": "tailwindcss -i src/lib/styles/index.css -o dist/index.css --minify",
+    "prepublishOnly": "npm run build:lib",
     "lint": "oxlint",
     "preview": "vite preview"
   },
@@ -36,6 +45,8 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -43,6 +54,7 @@
     "oxlint": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "tsup": "^8.4.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.5"

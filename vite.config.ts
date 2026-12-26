@@ -1,7 +1,12 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
-// https://vite.dev/config/
+// Конфигурация для демо-стенда. Сборка библиотеки выполняется отдельно
+// через `npm run build:lib` (tsup + tailwindcss CLI) в папку dist/.
 export default defineConfig({
-  plugins: [react()],
-})
+  plugins: [react(), tailwindcss()],
+  build: {
+    outDir: 'dist-demo',
+  },
+});
