@@ -9,3 +9,4 @@ export * from './components/EyeIcon';
 export * from './components/EyeButton';
 export * from './components/Switch';
 export * from './components/Select';
+export * from './components/Drawer';

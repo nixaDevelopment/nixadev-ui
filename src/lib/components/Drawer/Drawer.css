@@ -1,0 +1,261 @@
+/*
+ * Drawer — выдвижная панель / шторка (bottom | right | left).
+ *
+ * Оформление построено на токенах `--nx-*` и упаковано в слой `@layer components`,
+ * поэтому:
+ *   - Tailwind-утилиты (`nx:*`, слой `utilities`) и любые внешние классы всегда
+ *     переопределяют внешний вид без `!important`;
+ *   - глобальные стили проекта не сбрасываются — все селекторы локализованы
+ *     под `.nx-drawer__overlay` / `.nx-drawer__panel`.
+ *
+ * Кастомизируемые CSS-переменные (можно задать на любом предке):
+ *   --nx-drawer-z     — базовый z-index оверлея; панель лежит на `+ 1`
+ *   --nx-drawer-size  — размер панели (ширина для side, высота для bottom);
+ *                       задаётся инлайн при `size` в виде числа/строки
+ *
+ * Слоистость (важно для `backdrop-filter`): оверлей и панель — независимые
+ * сиблинги в `document.body`, а не родитель и ребёнок. Оверлей (`--nx-drawer-z`)
+ * лежит ниже панели (`--nx-drawer-z + 1`), поэтому его `backdrop-filter: blur(6px)`
+ * размывает только фон страницы под шторкой, а сама панель и весь текст в ней
+ * остаются чёткими. Оба слоя ниже порталов `Select` (1100) и `Toast` (1200).
+ *
+ * Геометрия выводится из контракта:
+ *   --nx-drawer-radius = --nx-r-lg  (скругление стороны раскрытия);
+ *   ручка-хваталка снизу скругляется по `--nx-radius-k * 4px`.
+ */
+@layer components {
+  /* === Бэкдроп (оверлей) ===
+   * Пустой фиксированный слой на весь экран, мягко размывает контент страницы
+   * под собой. Независимый сиблинг панели (не её родитель!), поэтому блюр
+   * затрагивает только фон под шторкой. Ниже панели, но ниже и порталов
+   * `Select` / `Toast`, чтобы выпадающие меню и уведомления рисовались поверх. */
+  .nx-drawer__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--nx-drawer-z, 1000);
+    background: rgba(6, 4, 12, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* === Панель шторки ===
+   * Независимый сиблинг оверлея (не его ребёнок!) со строго большим z-index.
+   * `isolation: isolate` закрепляет собственный стековый контекст панели, чтобы
+   * `backdrop-filter` оверлея никогда не задевал её содержимое. */
+  .nx-drawer__panel {
+    --nx-drawer-size: 420px;
+    --nx-drawer-radius: var(--nx-r-lg, 28px);
+
+    position: fixed;
+    z-index: calc(var(--nx-drawer-z, 1000) + 1);
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--nx-surface-elevated, #1c1829);
+    color: var(--nx-fg, #f6f4fa);
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nx-drawer__panel,
+  .nx-drawer__panel * {
+    box-sizing: border-box;
+  }
+
+  /* === Сторона раскрытия: right / left ===
+   * Высота задаётся растяжкой к обеим кромкам (`top: 0; bottom: 0`), а не
+   * `100dvh`: при зуме страницы и в мобильных браузерах (особенно Firefox)
+   * `dvh` расходится с реальной высотой окна и оставляет зазор снизу либо
+   * вылезает за экран. Скругляются только углы со стороны края, тонкая
+   * граница и глубокая тень отрывают панель от контента страницы. */
+  .nx-drawer__panel[data-side='right'],
+  .nx-drawer__panel[data-side='left'] {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    /* Панель никогда не шире вьюпорта: ширину ограничиваем и через `min()`,
+     * и через `max-width`, чтобы её не обрезало на телефонах. */
+    width: min(var(--nx-drawer-size, 420px), 100%);
+    max-width: 100vw;
+  }
+
+  /* На узких экранах (< 480px) оставляем небольшой отступ от свободного края,
+   * чтобы панель не притиралась к краю и не вылезала за вьюпорт. */
+  @media (max-width: 479.98px) {
+    .nx-drawer__panel[data-side='right'],
+    .nx-drawer__panel[data-side='left'] {
+      width: min(var(--nx-drawer-size, 420px), calc(100vw - 16px));
+      max-width: calc(100vw - 16px);
+    }
+  }
+
+  .nx-drawer__panel[data-side='right'] {
+    right: 0;
+    border-left: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
+    border-radius: var(--nx-drawer-radius) 0 0 var(--nx-drawer-radius);
+    box-shadow: -20px 0 48px -16px rgba(0, 0, 0, 0.6);
+  }
+
+  .nx-drawer__panel[data-side='left'] {
+    left: 0;
+    border-right: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
+    border-radius: 0 var(--nx-drawer-radius) var(--nx-drawer-radius) 0;
+    box-shadow: 20px 0 48px -16px rgba(0, 0, 0, 0.6);
+  }
+
+  /* === Сторона раскрытия: bottom ===
+   * Панель прижата к нижнему краю, скругляются только верхние углы. */
+  .nx-drawer__panel[data-side='bottom'] {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-top: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
+    border-radius: var(--nx-drawer-radius) var(--nx-drawer-radius) 0 0;
+    box-shadow: 0 -20px 48px -16px rgba(0, 0, 0, 0.6);
+  }
+
+  /* === Размеры: боковые панели (ширина) === */
+  .nx-drawer__panel[data-side='right'][data-size='sm'],
+  .nx-drawer__panel[data-side='left'][data-size='sm'] {
+    --nx-drawer-size: 320px;
+  }
+
+  .nx-drawer__panel[data-side='right'][data-size='md'],
+  .nx-drawer__panel[data-side='left'][data-size='md'] {
+    --nx-drawer-size: 420px;
+  }
+
+  .nx-drawer__panel[data-side='right'][data-size='lg'],
+  .nx-drawer__panel[data-side='left'][data-size='lg'] {
+    --nx-drawer-size: 560px;
+  }
+
+  .nx-drawer__panel[data-side='right'][data-size='full'],
+  .nx-drawer__panel[data-side='left'][data-size='full'] {
+    --nx-drawer-size: 100vw;
+  }
+
+  /* === Размеры: нижняя панель (высота) === */
+  .nx-drawer__panel[data-side='bottom'][data-size='sm'] {
+    height: 35dvh;
+  }
+
+  .nx-drawer__panel[data-side='bottom'][data-size='md'] {
+    height: auto;
+    max-height: 85dvh;
+  }
+
+  .nx-drawer__panel[data-side='bottom'][data-size='lg'] {
+    height: 75dvh;
+  }
+
+  .nx-drawer__panel[data-side='bottom'][data-size='full'] {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  /* Произвольный размер (`number` / `string`): значение приходит инлайн
+   * в `--nx-drawer-size`. Для боковых — это ширина (уже применена выше),
+   * для нижней — высота. */
+  .nx-drawer__panel[data-side='bottom'][data-size='custom'] {
+    height: var(--nx-drawer-size);
+  }
+
+  /* === Ручка-хваталка (только снизу) === */
+  .nx-drawer__handle-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 10px 0 6px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .nx-drawer__handle-area:active {
+    cursor: grabbing;
+  }
+
+  .nx-drawer__handle {
+    width: 36px;
+    height: 4px;
+    border-radius: calc(var(--nx-radius-k, 0.28) * 4px);
+    background: var(--nx-fg-subtle, rgba(246, 244, 250, 0.45));
+  }
+
+  /* === Шапка ===
+   * `touch-action: none` — шапка служит зоной захвата для свайпа закрытия,
+   * поэтому вертикальный жест не должен уходить в скролл страницы. */
+  .nx-drawer__header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: none;
+    padding: 18px 20px 14px;
+    touch-action: none;
+  }
+
+  .nx-drawer__panel[data-side='bottom'] .nx-drawer__header {
+    padding-top: 6px;
+  }
+
+  .nx-drawer__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .nx-drawer__title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--nx-fg, #f6f4fa);
+    word-break: break-word;
+  }
+
+  .nx-drawer__description {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--nx-fg-muted, #9b92b0);
+    word-break: break-word;
+  }
+
+  .nx-drawer__close {
+    margin: -4px -4px 0 0;
+  }
+
+  /* === Тело (скроллится) ===
+   * `min-height: 0` обязателен, чтобы flex-элемент мог ужиматься и отдавать
+   * прокрутку внутреннему контенту. `overscroll-behavior: contain` не даёт
+   * прокрутке «протекать» на страницу за шторкой. */
+  .nx-drawer__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    padding: 4px 20px 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* === Подвал (прилипает к низу панели) === */
+  .nx-drawer__footer {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
+    background: var(--nx-surface-elevated, #1c1829);
+  }
+}
