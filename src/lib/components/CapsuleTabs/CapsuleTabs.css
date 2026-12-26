@@ -11,14 +11,18 @@
  * Кастомизируемые CSS-переменные (можно задать на любом предке или через classNames):
  *   --nx-capsule-tabs-height  — высота таба (по умолчанию 40px)
  *   --nx-capsule-tabs-gap     — внутренний паддинг контейнера и зазор между табами
- *   --nx-capsule-tabs-radius  — радиус скругления таба/пилюли
+ *   --nx-capsule-tabs-radius  — внешний радиус контейнера (по умолчанию --nx-r-md);
+ *                               вложенные пилюли считаются концентрически:
+ *                               max(0px, radius - padding)
  *   --nx-capsule-tabs-fog     — ширина зоны тумана при скролле
  */
 @layer components {
   .nx-capsule-tabs {
     --nx-capsule-tabs-height: 40px;
     --nx-capsule-tabs-gap: 4px;
-    --nx-capsule-tabs-radius: var(--nx-radius, 12px);
+    --nx-capsule-tabs-padding: var(--nx-capsule-tabs-gap);
+    /* Внешний радиус контейнера. Вложенные пилюли строятся от него концентрически. */
+    --nx-capsule-tabs-radius: var(--nx-r-md);
     --nx-capsule-tabs-fog: 40px;
 
     position: relative;
@@ -26,7 +30,7 @@
     width: 100%;
     padding: var(--nx-capsule-tabs-gap);
     border: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
-    border-radius: calc(var(--nx-capsule-tabs-radius) + var(--nx-capsule-tabs-gap));
+    border-radius: var(--nx-capsule-tabs-radius);
     background: var(--nx-surface, #15121f);
     color: var(--nx-fg, #f6f4fa);
     -webkit-tap-highlight-color: transparent;
@@ -97,7 +101,10 @@
     bottom: 0;
     left: 0;
     z-index: 0;
-    border-radius: var(--nx-capsule-tabs-radius);
+    border-radius: max(
+      0px,
+      calc(var(--nx-capsule-tabs-radius) - var(--nx-capsule-tabs-padding, 4px))
+    );
     background: var(--nx-accent, #a864eb);
     box-shadow: var(--nx-shadow-glow, 0 8px 24px -6px rgba(168, 100, 235, 0.35));
     pointer-events: none;
@@ -120,7 +127,10 @@
     margin: 0;
     padding: 0 18px;
     border: 0;
-    border-radius: var(--nx-capsule-tabs-radius);
+    border-radius: max(
+      0px,
+      calc(var(--nx-capsule-tabs-radius) - var(--nx-capsule-tabs-padding, 4px))
+    );
     background: transparent;
     color: var(--nx-fg-muted, #9b92b0);
     font: inherit;
@@ -135,7 +145,7 @@
   }
 
   .nx-capsule-tabs__item[data-active='true'] {
-    color: var(--nx-fg, #f6f4fa);
+    color: var(--nx-accent-fg, #ffffff);
   }
 
   .nx-capsule-tabs__item:not(:disabled):not([data-active='true']):hover {
@@ -143,7 +153,7 @@
   }
 
   .nx-capsule-tabs__item:not(:disabled)[data-active='true']:hover {
-    color: var(--nx-fg, #f6f4fa);
+    color: var(--nx-accent-fg, #ffffff);
   }
 
   .nx-capsule-tabs__item:disabled {

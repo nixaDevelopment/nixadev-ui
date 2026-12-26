@@ -17,7 +17,7 @@
   /* === Вьюпорт (фиксированный контейнер поверх интерфейса) === */
   .nx-toast-viewport {
     position: fixed;
-    z-index: var(--nx-toast-z, 2147483000);
+    z-index: var(--nx-toast-z, 1200);
     display: flex;
     flex-direction: column;
     gap: var(--nx-toast-gap, 10px);
@@ -62,7 +62,7 @@
     width: 100%;
     padding: 12px 14px;
     border: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
-    border-radius: var(--nx-radius, 12px);
+    border-radius: var(--nx-r-lg, 28px);
     background: var(--nx-surface-elevated, #1c1829);
     color: var(--nx-fg, #f6f4fa);
     box-shadow: var(--nx-shadow-card, 0 12px 32px -8px rgba(0, 0, 0, 0.55));
@@ -103,7 +103,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1.35;
-    color: inherit;
+    color: var(--nx-fg, #f6f4fa);
     word-break: break-word;
   }
 
@@ -121,23 +121,26 @@
     margin: -2px -2px 0 0;
   }
 
-  /* === Варианты (data-variant) === */
+  /* === Варианты (data-variant) ===
+   * Рамка остаётся нейтральной (`--nx-border`) с лёгким подмешиванием цвета
+   * варианта через `color-mix`, поэтому фон тоста (`--nx-surface-elevated`) и
+   * граница не ломают контраст ни на светлой, ни на тёмной теме. */
   .nx-toast[data-variant='success'] {
-    border-color: var(--nx-mint, #4ade80);
+    border-color: color-mix(in srgb, var(--nx-mint, #4ade80) 40%, var(--nx-border));
   }
   .nx-toast[data-variant='success'] .nx-toast__icon {
     color: var(--nx-mint, #4ade80);
   }
 
   .nx-toast[data-variant='error'] {
-    border-color: var(--nx-coral, #fb7185);
+    border-color: color-mix(in srgb, var(--nx-coral, #fb7185) 40%, var(--nx-border));
   }
   .nx-toast[data-variant='error'] .nx-toast__icon {
     color: var(--nx-coral, #fb7185);
   }
 
   .nx-toast[data-variant='info'] {
-    border-color: var(--nx-cyan, #5ce1e6);
+    border-color: color-mix(in srgb, var(--nx-cyan, #5ce1e6) 40%, var(--nx-border));
   }
   .nx-toast[data-variant='info'] .nx-toast__icon {
     color: var(--nx-cyan, #5ce1e6);

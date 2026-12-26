@@ -21,7 +21,11 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--nx-radius-pill, 9999px);
+    /* Радиус пропорционален размеру кнопки: k >= 0.5 делает её круглой.
+     * Имя токена: --nx-close-button-size (алиас --nx-close-btn-size). */
+    border-radius: calc(
+      var(--nx-close-button-size, var(--nx-close-btn-size, 28px)) * var(--nx-radius-k, 0.28)
+    );
     background: transparent;
     color: var(--nx-fg-muted, #9b92b0);
     cursor: pointer;

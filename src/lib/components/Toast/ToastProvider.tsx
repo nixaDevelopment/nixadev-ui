@@ -247,7 +247,7 @@ function buildToastFn(
 
 export interface ToastProviderProps {
   children: React.ReactNode;
-  /** Глобальный флаг тактильного отклика. По умолчанию `true`. */
+  /** Глобальный флаг тактильного отклика. По умолчанию `false` (без скрытых платформенных вызовов). */
   haptic?: boolean;
   /** Позиция вьюпорта. По умолчанию `'top-center'`. */
   position?: ToastPosition;
@@ -257,7 +257,7 @@ export interface ToastProviderProps {
 
 export const ToastProvider: React.FC<ToastProviderProps> = ({
   children,
-  haptic = true,
+  haptic = false,
   position = 'top-center',
   classNames,
 }) => {

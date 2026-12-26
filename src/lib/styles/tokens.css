@@ -3,28 +3,49 @@
 @import "tailwindcss/utilities.css" layer(utilities) prefix(nx);
 @import "../components/CapsuleTabs/CapsuleTabs.css";
 @import "../components/CloseButton/CloseButton.css";
+@import "../components/Drawer/Drawer.css";
+@import "../components/EyeButton/EyeButton.css";
+@import "../components/FillButton/FillButton.css";
+@import "../components/Input/Input.css";
+@import "../components/Select/Select.css";
+@import "../components/Switch/Switch.css";
 @import "../components/Toast/Toast.css";
 
 :root {
-  /* === Поверхности (чернично-графитовая база) === */
+  /* === Полярность нативного UI браузера ===
+   * Базовое значение для дефолтной тёмной палитры Nixa. `NixaProvider` при
+   * подключении пересчитывает его по `theme.bg` и пишет инлайн на корень (см.
+   * также `color-scheme` в `Input.css`). */
+  color-scheme: dark;
+
+  /* === Поверхности (чернично-графитовая база) ===
+   * Базовые поверхности заданы явно, а производные (`elevated`, `hover`) считаются
+   * динамически через `color-mix()` от `--nx-fg` и `--nx-surface`. Поэтому при
+   * передаче любой светлой или тёмной темы через `NixaProvider.theme` производные
+   * поверхности автоматически подстраиваются и контраст не ломается. */
   --nx-bg: #0c0a12;
   --nx-surface: #15121f;
-  --nx-surface-elevated: #1c1829;
-  --nx-surface-hover: #231e33;
+  --nx-surface-elevated: color-mix(in srgb, var(--nx-fg) 4%, var(--nx-surface));
+  --nx-surface-hover: color-mix(in srgb, var(--nx-fg) 9%, var(--nx-surface));
 
   /* === Границы === */
   --nx-border: rgba(168, 100, 235, 0.16);
   --nx-border-subtle: rgba(246, 244, 250, 0.08);
   --nx-border-strong: rgba(244, 167, 214, 0.34);
 
-  /* === Типографика === */
+  /* === Типографика ===
+   * `fg-muted` и `fg-subtle` — производные от `--nx-fg`, считаются динамически,
+   * чтобы приглушённый текст оставался читаемым на любой теме. */
   --nx-fg: #f6f4fa;
-  --nx-fg-muted: #9b92b0;
-  --nx-fg-subtle: #68607a;
+  --nx-fg-muted: color-mix(in srgb, var(--nx-fg) 65%, transparent);
+  --nx-fg-subtle: color-mix(in srgb, var(--nx-fg) 45%, transparent);
 
   /* === Основной бренд-акцент (из логотипа nixaDev) === */
   --nx-pink: #f4a7d6;
   --nx-accent: #a864eb;
+  /* Контрастный текст поверх акцентной заливки. Переопределяется через
+   * `NixaProvider.theme.accentFg` для светлых/кастомных акцентов. */
+  --nx-accent-fg: #ffffff;
   --nx-accent-hover: #b67af0;
   --nx-accent-deep: #643c9a;
   --nx-accent-soft: rgba(168, 100, 235, 0.15);
@@ -50,13 +71,22 @@
   --nx-gradient-cool: linear-gradient(135deg, #5ce1e6 0%, #818cf8 50%, #a864eb 100%);
   --nx-gradient-warm: linear-gradient(135deg, #f4a7d6 0%, #fb7185 100%);
 
-  /* === Геометрия, тени и анимации === */
-  --nx-radius-sm: 8px;
-  --nx-radius: 12px;
-  --nx-radius-lg: 18px;
-  --nx-radius-pill: 9999px;
+  /* === Пропорциональная система скруглений ===
+   * Единый коэффициент `k` управляет геометрией всех компонентов кита:
+   *   0     — острые углы;
+   *   0.28  — мягкие скругления (значение по умолчанию);
+   *   >=0.5 — полные капсулы/круги (радиус доходит до половины высоты).
+   * Значение пробрасывается в `document.documentElement` через `NixaProvider.theme`,
+   * поэтому переопределяет геометрию во всём приложении, включая порталы. */
+  --nx-radius-k: 0.28;
 
-  --nx-shadow-glow: 0 8px 24px -6px rgba(168, 100, 235, 0.35);
+  /* Размеры, вычисляемые от базового коэффициента. */
+  --nx-r-sm: calc(24px * var(--nx-radius-k, 0.28)); /* бейджи, компактные кнопки */
+  --nx-r-md: calc(42px * var(--nx-radius-k, 0.28)); /* кнопки, инпуты, табы */
+  --nx-r-lg: min(calc(64px * var(--nx-radius-k, 0.28)), 28px); /* карточки, тосты, модалки */
+
+  /* === Тени и анимации === */
+  --nx-shadow-glow: 0 8px 24px -6px color-mix(in srgb, var(--nx-accent) 35%, transparent);
   --nx-shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
   --nx-transition: 160ms cubic-bezier(0.2, 0, 0, 1);
 }
