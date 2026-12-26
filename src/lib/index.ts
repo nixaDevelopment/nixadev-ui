@@ -6,3 +6,4 @@ export * from './components/XIcon';
 export * from './components/CloseButton';
 export * from './components/EyeIcon';
 export * from './components/EyeButton';
+export * from './components/Switch';
