@@ -6,6 +6,10 @@ import tailwindcss from '@tailwindcss/vite';
 // через `npm run build:lib` (tsup + tailwindcss CLI) в папку dist/.
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    host: '0.0.0.0',
+    port: 5173,
+  },
   build: {
     outDir: 'dist-demo',
   },

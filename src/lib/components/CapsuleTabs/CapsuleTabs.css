@@ -1,0 +1,184 @@
+/*
+ * CapsuleTabs — базовые (дефолтные) стили.
+ *
+ * Оформление построено на токенах `--nx-*` и упаковано в слой `@layer components`,
+ * поэтому:
+ *   - Tailwind-утилиты (`nx:*`, слой `utilities`) и любые внешние классы всегда
+ *     переопределяют внешний вид без `!important`;
+ *   - глобальные стили проекта не сбрасываются — все селекторы локализованы
+ *     под `.nx-capsule-tabs`.
+ *
+ * Кастомизируемые CSS-переменные (можно задать на любом предке или через classNames):
+ *   --nx-capsule-tabs-height  — высота таба (по умолчанию 40px)
+ *   --nx-capsule-tabs-gap     — внутренний паддинг контейнера и зазор между табами
+ *   --nx-capsule-tabs-radius  — радиус скругления таба/пилюли
+ *   --nx-capsule-tabs-fog     — ширина зоны тумана при скролле
+ */
+@layer components {
+  .nx-capsule-tabs {
+    --nx-capsule-tabs-height: 40px;
+    --nx-capsule-tabs-gap: 4px;
+    --nx-capsule-tabs-radius: var(--nx-radius, 12px);
+    --nx-capsule-tabs-fog: 40px;
+
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: var(--nx-capsule-tabs-gap);
+    border: 1px solid var(--nx-border, rgba(168, 100, 235, 0.16));
+    border-radius: calc(var(--nx-capsule-tabs-radius) + var(--nx-capsule-tabs-gap));
+    background: var(--nx-surface, #15121f);
+    color: var(--nx-fg, #f6f4fa);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Сброс унаследованных стилей кнопок строго внутри компонента */
+  .nx-capsule-tabs,
+  .nx-capsule-tabs * {
+    box-sizing: border-box;
+  }
+
+  /* === Контейнер скролла === */
+  .nx-capsule-tabs__scroller {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .nx-capsule-tabs--scrollable .nx-capsule-tabs__scroller {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Плотность тумана по краям управляется переменными --left-fog-alpha / --right-fog-alpha */
+    -webkit-mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, calc(1 - var(--left-fog-alpha, 0))) 0px,
+      #000 var(--nx-capsule-tabs-fog),
+      #000 calc(100% - var(--nx-capsule-tabs-fog)),
+      rgba(0, 0, 0, calc(1 - var(--right-fog-alpha, 0))) 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, calc(1 - var(--left-fog-alpha, 0))) 0px,
+      #000 var(--nx-capsule-tabs-fog),
+      #000 calc(100% - var(--nx-capsule-tabs-fog)),
+      rgba(0, 0, 0, calc(1 - var(--right-fog-alpha, 0))) 100%
+    );
+  }
+
+  .nx-capsule-tabs--scrollable .nx-capsule-tabs__scroller::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  /* === Список табов === */
+  .nx-capsule-tabs__list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--nx-capsule-tabs-gap);
+    width: 100%;
+  }
+
+  .nx-capsule-tabs--scrollable .nx-capsule-tabs__list {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* === Активная пилюля (анимируется через x/width) === */
+  .nx-capsule-tabs__indicator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: var(--nx-capsule-tabs-radius);
+    background: var(--nx-accent, #a864eb);
+    box-shadow: var(--nx-shadow-glow, 0 8px 24px -6px rgba(168, 100, 235, 0.35));
+    pointer-events: none;
+    transition: none !important;
+    will-change: transform, width;
+  }
+
+
+  /* === Таб === */
+  .nx-capsule-tabs__item {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    height: var(--nx-capsule-tabs-height);
+    min-width: 0;
+    margin: 0;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--nx-capsule-tabs-radius);
+    background: transparent;
+    color: var(--nx-fg-muted, #9b92b0);
+    font: inherit;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+    transition:
+      color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      opacity var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-capsule-tabs__item[data-active='true'] {
+    color: var(--nx-fg, #f6f4fa);
+  }
+
+  .nx-capsule-tabs__item:not(:disabled):not([data-active='true']):hover {
+    color: var(--nx-fg, #f6f4fa);
+  }
+
+  .nx-capsule-tabs__item:not(:disabled)[data-active='true']:hover {
+    color: var(--nx-fg, #f6f4fa);
+  }
+
+  .nx-capsule-tabs__item:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .nx-capsule-tabs__item:focus-visible {
+    box-shadow: 0 0 0 2px var(--nx-accent, #a864eb);
+  }
+
+  /* Не скроллящиеся табы растягиваются на всю ширину контейнера */
+  .nx-capsule-tabs:not(.nx-capsule-tabs--scrollable) .nx-capsule-tabs__item {
+    flex: 1 1 0;
+  }
+
+  .nx-capsule-tabs__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .nx-capsule-tabs__icon > svg {
+    display: block;
+  }
+
+  /* === Разделитель между двумя неактивными табами === */
+  .nx-capsule-tabs__divider {
+    position: absolute;
+    top: 22%;
+    bottom: 22%;
+    right: 0;
+    width: 1px;
+    background: var(--nx-border-subtle, rgba(246, 244, 250, 0.08));
+    pointer-events: none;
+  }
+}

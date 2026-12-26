@@ -34,7 +34,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:lib": "tsup src/lib/index.ts --format cjs,esm --clean --external react --external react-dom && tsc -p tsconfig.lib.json && npm run build:css",
+    "build:lib": "tsup src/lib/index.ts --format cjs,esm --minify --clean && npx @tailwindcss/cli -i src/lib/styles/tokens.css -o dist/index.css --minify && tsc -p tsconfig.lib.json",
     "build:css": "tailwindcss -i src/lib/styles/index.css -o dist/index.css --minify",
     "prepublishOnly": "npm run build:lib",
     "lint": "oxlint",
@@ -51,6 +51,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "framer-motion": "^15.0.3",
     "oxlint": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

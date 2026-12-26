@@ -1,6 +1,8 @@
 body {
   margin: 0;
-  background: #09090b;
-  color: #f4f4f6;
-  font-family: system-ui, sans-serif;
+  min-height: 100vh;
+  background: var(--nx-bg, #0c0a12);
+  color: var(--nx-fg, #f6f4fa);
+  font-family: system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }

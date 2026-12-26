@@ -1,10 +1,61 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(nx);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(nx);
+@import "../components/CapsuleTabs/CapsuleTabs.css";
 
 :root {
-  --nx-bg: #111113;
-  --nx-fg: #f4f4f6;
-  --nx-accent: #6366f1;
-  --nx-radius: 10px;
+  /* === Поверхности (чернично-графитовая база) === */
+  --nx-bg: #0c0a12;
+  --nx-surface: #15121f;
+  --nx-surface-elevated: #1c1829;
+  --nx-surface-hover: #231e33;
+
+  /* === Границы === */
+  --nx-border: rgba(168, 100, 235, 0.16);
+  --nx-border-subtle: rgba(246, 244, 250, 0.08);
+  --nx-border-strong: rgba(244, 167, 214, 0.34);
+
+  /* === Типографика === */
+  --nx-fg: #f6f4fa;
+  --nx-fg-muted: #9b92b0;
+  --nx-fg-subtle: #68607a;
+
+  /* === Основной бренд-акцент (из логотипа nixaDev) === */
+  --nx-pink: #f4a7d6;
+  --nx-accent: #a864eb;
+  --nx-accent-hover: #b67af0;
+  --nx-accent-deep: #643c9a;
+  --nx-accent-soft: rgba(168, 100, 235, 0.15);
+  --nx-gradient: linear-gradient(135deg, #f4a7d6 0%, #a864eb 55%, #643c9a 100%);
+
+  /* === Дополнительные акцентные цвета (в той же мягкой палитре) === */
+  --nx-cyan: #5ce1e6;         /* Холодный неон / инфо / тех-акцент */
+  --nx-cyan-soft: rgba(92, 225, 230, 0.14);
+
+  --nx-mint: #4ade80;         /* Успех / онлайн / аптайм */
+  --nx-mint-soft: rgba(74, 222, 128, 0.14);
+
+  --nx-amber: #fbbf24;        /* Предупреждения / бета / лимиты */
+  --nx-amber-soft: rgba(251, 191, 36, 0.14);
+
+  --nx-coral: #fb7185;        /* Ошибки / опасные действия */
+  --nx-coral-soft: rgba(251, 113, 133, 0.15);
+
+  --nx-indigo: #818cf8;       /* Вторичный холодный акцент */
+  --nx-indigo-soft: rgba(129, 140, 248, 0.15);
+
+  /* === Градиенты для карточек и кнопок === */
+  --nx-gradient-cool: linear-gradient(135deg, #5ce1e6 0%, #818cf8 50%, #a864eb 100%);
+  --nx-gradient-warm: linear-gradient(135deg, #f4a7d6 0%, #fb7185 100%);
+
+  /* === Геометрия, тени и анимации === */
+  --nx-radius-sm: 8px;
+  --nx-radius: 12px;
+  --nx-radius-lg: 18px;
+  --nx-radius-pill: 9999px;
+
+  --nx-shadow-glow: 0 8px 24px -6px rgba(168, 100, 235, 0.35);
+  --nx-shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  --nx-transition: 160ms cubic-bezier(0.2, 0, 0, 1);
 }
+
