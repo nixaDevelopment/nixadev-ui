@@ -1,0 +1,65 @@
+/*
+ * EyeButton — базовые (дефолтные) стили кнопки-переключателя видимости.
+ *
+ * Оформление построено на токенах `--nx-*` и упаковано в слой `@layer components`,
+ * поэтому Tailwind-утилиты (`nx:*`, слой `utilities`) и любые внешние классы всегда
+ * переопределяют внешний вид без `!important`.
+ *
+ * Кастомизируемые CSS-переменные (задаются инлайн из компонента):
+ *   --nx-eye-btn-size — размер кнопки (сторона квадрата), по умолчанию 28px
+ */
+@layer components {
+  .nx-eye-button {
+    --nx-eye-btn-size: 28px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--nx-eye-btn-size);
+    height: var(--nx-eye-btn-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    /* Радиус пропорционален размеру кнопки: k >= 0.5 делает её круглой. */
+    border-radius: calc(var(--nx-eye-btn-size) * var(--nx-radius-k, 0.28));
+    background: transparent;
+    color: var(--nx-fg-muted, #9b92b0);
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      background-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-eye-button,
+  .nx-eye-button * {
+    box-sizing: border-box;
+  }
+
+  .nx-eye-button:hover {
+    color: var(--nx-fg, #f6f4fa);
+    background: var(--nx-surface-hover, #231e33);
+  }
+
+  .nx-eye-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--nx-bg, #0c0a12), 0 0 0 4px var(--nx-accent, #a864eb);
+  }
+
+  .nx-eye-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .nx-eye-button__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .nx-eye-button__icon > svg {
+    display: block;
+  }
+}

@@ -4,3 +4,5 @@ export * from './components/CapsuleTabs';
 export * from './components/Toast';
 export * from './components/XIcon';
 export * from './components/CloseButton';
+export * from './components/EyeIcon';
+export * from './components/EyeButton';
