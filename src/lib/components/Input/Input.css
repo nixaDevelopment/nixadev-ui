@@ -1,0 +1,288 @@
+/*
+ * Input — базовые (дефолтные) стили текстового поля.
+ *
+ * Оформление построено на токенах `--nx-*` и упаковано в слой `@layer components`,
+ * поэтому:
+ *   - Tailwind-утилиты (`nx:*`, слой `utilities`) и любые внешние классы всегда
+ *     переопределяют внешний вид без `!important`;
+ *   - глобальные стили проекта не сбрасываются — все селекторы локализованы
+ *     под `.nx-input`.
+ *
+ * Геометрия задана CSS-переменными (переопределяются на любом предке):
+ *   --nx-input-height-base  — базовая высота поля (sm 36px / md 44px / lg 52px)
+ *   --nx-input-height       — фактическая высота (+8px при `floatingLabel`)
+ *   --nx-input-font-size    — размер шрифта (sm 13px / md 14px / lg 16px)
+ *   --nx-input-padding-x    — горизонтальный отступ (sm 12px / md 14px / lg 16px)
+ *   --nx-input-gap          — отступ между слотом и полем
+ *   --nx-input-float-offset — сдвиг текста вниз под поднятой подписью
+ *   --nx-input-radius       — скругление, ограниченное половиной высоты
+ *   --nx-input-accent       — цвет рамки и кольца фокуса (шорткат `color`)
+ *   --nx-input-error        — цвет состояния ошибки (по умолчанию `--nx-coral`)
+ *
+ * Скругление пропорционально высоте и зажато её половиной, поэтому при
+ * `--nx-radius-k >= 0.5` получается аккуратная капсула, а не эллипс.
+ */
+@layer components {
+  .nx-input {
+    --nx-input-accent: var(--nx-accent);
+    --nx-input-error: var(--nx-coral);
+    --nx-input-height-base: 44px;
+    --nx-input-height: var(--nx-input-height-base);
+    --nx-input-font-size: 14px;
+    --nx-input-padding-x: 14px;
+    --nx-input-gap: 8px;
+    --nx-input-float-offset: 9px;
+    --nx-input-radius: min(
+      calc(var(--nx-input-height) * var(--nx-radius-k, 0.28)),
+      calc(var(--nx-input-height) * 0.5)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font: inherit;
+    color: var(--nx-fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nx-input,
+  .nx-input * {
+    box-sizing: border-box;
+  }
+
+  /* === Именованные размеры === */
+  .nx-input[data-size='sm'] {
+    --nx-input-height-base: 36px;
+    --nx-input-font-size: 13px;
+    --nx-input-padding-x: 12px;
+  }
+
+  .nx-input[data-size='md'] {
+    --nx-input-height-base: 44px;
+    --nx-input-font-size: 14px;
+    --nx-input-padding-x: 14px;
+  }
+
+  .nx-input[data-size='lg'] {
+    --nx-input-height-base: 52px;
+    --nx-input-font-size: 16px;
+    --nx-input-padding-x: 16px;
+  }
+
+  /* Плавающая подпись требует больше вертикали: +8px к базовой высоте. */
+  .nx-input[data-floating='true'] {
+    --nx-input-height: calc(var(--nx-input-height-base) + 8px);
+  }
+
+  /* === Подпись (классическая, над полем) === */
+  .nx-input__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--nx-fg-muted);
+    line-height: 1.3;
+  }
+
+  .nx-input__label:not(.nx-input__label--floating) {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .nx-input__required {
+    color: var(--nx-input-error, var(--nx-coral));
+    font-weight: 700;
+  }
+
+  /* === Обёртка поля (рамка, фон, кольцо фокуса) === */
+  .nx-input__wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--nx-input-gap);
+    width: 100%;
+    min-height: var(--nx-input-height);
+    padding: 0 var(--nx-input-padding-x);
+    border: 1.5px solid var(--nx-border);
+    border-radius: var(--nx-input-radius);
+    background: var(--nx-surface);
+    color: var(--nx-fg);
+    transition:
+      background-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      border-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      box-shadow var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  /* Наведение на поле не «заливает» его фоном: иначе заливка обёртки и подсветка
+   * встроенных контролов складываются в двойной ховер. Остаётся спокойная
+   * поверхность и лёгкая подсветка рамки — только пока поле не в фокусе
+   * (при фокусе и в состоянии ошибки приоритет у акцентной/ошибочной рамки). */
+  .nx-input:not([data-disabled='true']):not([data-invalid='true']) .nx-input__wrapper:not(:focus-within):hover {
+    background: var(--nx-surface);
+    border-color: color-mix(in srgb, var(--nx-fg) 26%, var(--nx-border));
+  }
+
+  .nx-input__wrapper:focus-within {
+    outline: none;
+    border-color: var(--nx-input-accent, var(--nx-accent));
+    box-shadow: none;
+  }
+
+  /* === Состояние ошибки === */
+  .nx-input[data-invalid='true'] .nx-input__wrapper {
+    border-color: var(--nx-input-error, var(--nx-coral));
+  }
+
+  .nx-input[data-invalid='true'] .nx-input__wrapper:focus-within {
+    outline: none;
+    border-color: var(--nx-input-error, var(--nx-coral));
+    box-shadow: none;
+  }
+
+
+  /* === Отключённое состояние === */
+  .nx-input[data-disabled='true'] {
+    opacity: 0.5;
+  }
+
+  .nx-input[data-disabled='true'] .nx-input__wrapper,
+  .nx-input[data-disabled='true'] .nx-input__input {
+    cursor: not-allowed;
+  }
+
+  /* === Текстовое поле === */
+  .nx-input__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .nx-input__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nx-fg);
+    font: inherit;
+    font-size: var(--nx-input-font-size);
+    font-weight: 500;
+    line-height: 1.2;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    /* Нативные окна автозаполнения и генератора паролей Firefox наследуют
+     * полярность темы от корня документа (`documentElement`). */
+    color-scheme: inherit;
+  }
+
+  .nx-input__input::placeholder {
+    color: var(--nx-fg-subtle);
+    transition: opacity var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  /* Плавающая подпись: пока она стоит по центру, плейсхолдер скрыт, чтобы
+   * не накладываться на подпись; после подъёма — снова виден. */
+  .nx-input[data-floating='true'] .nx-input__input::placeholder {
+    opacity: 0;
+  }
+
+  .nx-input[data-floating='true'][data-floated='true'] .nx-input__input::placeholder {
+    opacity: 1;
+  }
+
+  /* Поднятая подпись занимает верх поля — вводимый текст чуть опускаем. */
+  .nx-input[data-floated='true'] .nx-input__input {
+    padding-top: var(--nx-input-float-offset);
+  }
+
+  /* === Плавающая подпись === */
+  .nx-input__label--floating {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    font-size: var(--nx-input-font-size);
+    font-weight: 500;
+    color: var(--nx-fg-subtle);
+    white-space: nowrap;
+    pointer-events: none;
+    /* Уменьшение идёт от левого края — подпись «прижимается» к началу поля. */
+    transform-origin: left center;
+    transition: color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-input[data-floated='true'] .nx-input__label--floating {
+    color: var(--nx-fg-muted);
+  }
+
+  .nx-input[data-invalid='true'] .nx-input__label--floating {
+    color: var(--nx-input-error, var(--nx-coral));
+  }
+
+  /* === Слоты слева/справа === */
+  .nx-input__section {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--nx-fg-subtle);
+  }
+
+  .nx-input__section > svg {
+    display: block;
+  }
+
+  /* === Встроенные контролы (очистка, глазок) === */
+  .nx-input__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  /* Кнопки внутри поля не добавляют собственную фоновую заливку при наведении:
+   * это убрало бы «двойной ховер» поверх подсветки поля. Меняется только цвет
+   * иконки (`--nx-fg-muted` → `--nx-fg`); сама иконка анимируется из JS. */
+  .nx-input__control > button {
+    background: transparent;
+    color: var(--nx-fg-muted);
+    transition: color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-input__control > button:hover {
+    background: transparent;
+    color: var(--nx-fg);
+  }
+
+
+  /* === Ошибка / подсказка под полем === */
+  .nx-input__feedback {
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--nx-fg-muted);
+  }
+
+  .nx-input__feedback--error {
+    color: var(--nx-input-error, var(--nx-coral));
+  }
+
+  /* Уважаем системную настройку сниженной анимации */
+  @media (prefers-reduced-motion: reduce) {
+    .nx-input__wrapper,
+    .nx-input__input::placeholder,
+    .nx-input__label--floating {
+      transition-duration: 1ms;
+    }
+  }
+}
