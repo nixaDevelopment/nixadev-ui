@@ -1,0 +1,521 @@
+/*
+ * Select — базовые (дефолтные) стили выпадающего списка.
+ *
+ * Оформление построено на токенах `--nx-*` и упаковано в слой `@layer components`,
+ * поэтому:
+ *   - Tailwind-утилиты (`nx:*`, слой `utilities`) и любые внешние классы всегда
+ *     переопределяют внешний вид без `!important`;
+ *   - глобальные стили проекта не сбрасываются — все селекторы локализованы
+ *     под `.nx-select` / `.nx-select__dropdown`.
+ *
+ * Геометрия триггера задана CSS-переменными (переопределяются на любом предке):
+ *   --nx-select-height-base  — базовая высота (sm 36px / md 44px / lg 52px)
+ *   --nx-select-height       — фактическая высота триггера
+ *   --nx-select-font-size    — размер шрифта (sm 13px / md 14px / lg 16px)
+ *   --nx-select-padding-x    — горизонтальный отступ (sm 12px / md 14px / lg 16px)
+ *   --nx-select-gap          — отступ между слотом и значением
+ *   --nx-select-radius       — скругление, ограниченное половиной высоты
+ *   --nx-select-accent       — цвет рамки при фокусе и открытом меню (шорткат `color`)
+ *   --nx-select-error        — цвет состояния ошибки (по умолчанию `--nx-coral`)
+ *
+ * Меню рендерится порталом в `document.body`, поэтому его геометрия
+ * (`--nx-select-menu-*`) объявлена прямо на `.nx-select__dropdown`.
+ */
+@layer components {
+  .nx-select {
+    --nx-select-accent: var(--nx-accent);
+    --nx-select-error: var(--nx-coral);
+    --nx-select-height-base: 44px;
+    --nx-select-height: var(--nx-select-height-base);
+    --nx-select-font-size: 14px;
+    --nx-select-padding-x: 14px;
+    --nx-select-gap: 8px;
+    --nx-select-radius: min(
+      calc(var(--nx-select-height) * var(--nx-radius-k, 0.28)),
+      calc(var(--nx-select-height) * 0.5)
+    );
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font: inherit;
+    color: var(--nx-fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nx-select,
+  .nx-select * {
+    box-sizing: border-box;
+  }
+
+  /* === Именованные размеры === */
+  .nx-select[data-size='sm'] {
+    --nx-select-height-base: 36px;
+    --nx-select-font-size: 13px;
+    --nx-select-padding-x: 12px;
+  }
+
+  .nx-select[data-size='md'] {
+    --nx-select-height-base: 44px;
+    --nx-select-font-size: 14px;
+    --nx-select-padding-x: 14px;
+  }
+
+  .nx-select[data-size='lg'] {
+    --nx-select-height-base: 52px;
+    --nx-select-font-size: 16px;
+    --nx-select-padding-x: 16px;
+  }
+
+  /* === Подпись над триггером === */
+  .nx-select__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--nx-fg-muted);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .nx-select__required {
+    color: var(--nx-select-error, var(--nx-coral));
+    font-weight: 700;
+  }
+
+  /* === Триггер (кнопка выбора) === */
+  .nx-select__trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--nx-select-gap);
+    width: 100%;
+    min-height: var(--nx-select-height);
+    padding: 0 var(--nx-select-padding-x);
+    border: 1.5px solid var(--nx-border);
+    border-radius: var(--nx-select-radius);
+    background: var(--nx-surface);
+    color: var(--nx-fg);
+    font-size: var(--nx-select-font-size);
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    outline: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+      background-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      border-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      box-shadow var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  /* Наведение не «заливает» триггер: остаётся спокойная поверхность и лёгкая
+   * подсветка рамки — только пока триггер не в фокусе, не открыт и не в
+   * состоянии ошибки (иначе приоритет у акцентной/ошибочной рамки).
+   * Двойных колец при фокусе нет — только одиночная акцентная рамка. */
+  .nx-select:not([data-disabled='true']):not([data-invalid='true']):not([data-open='true'])
+    .nx-select__trigger:not(:focus-visible):hover {
+    background: var(--nx-surface);
+    border-color: color-mix(in srgb, var(--nx-fg) 26%, var(--nx-border));
+  }
+
+  .nx-select__trigger:focus-visible {
+    outline: none;
+    border-color: var(--nx-select-accent, var(--nx-accent));
+    box-shadow: none;
+  }
+
+  /* Открытое меню подсвечивает рамку акцентом. */
+  .nx-select[data-open='true'] .nx-select__trigger {
+    border-color: var(--nx-select-accent, var(--nx-accent));
+  }
+
+  /* === Состояние ошибки === */
+  .nx-select[data-invalid='true'] .nx-select__trigger,
+  .nx-select[data-invalid='true'] .nx-select__trigger:focus-visible {
+    outline: none;
+    border-color: var(--nx-select-error, var(--nx-coral));
+    box-shadow: none;
+  }
+
+  /* === Отключённое состояние === */
+  .nx-select[data-disabled='true'] {
+    opacity: 0.5;
+  }
+
+  .nx-select[data-disabled='true'] .nx-select__trigger {
+    cursor: not-allowed;
+  }
+
+  /* === Значение триггера === */
+  .nx-select__value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .nx-select__value--multiple {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 5px 0;
+    overflow: visible;
+  }
+
+  .nx-select__placeholder {
+    overflow: hidden;
+    color: var(--nx-fg-subtle);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nx-select__selected {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .nx-select__selected-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* === Слот слева === */
+  .nx-select__section {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--nx-fg-subtle);
+  }
+
+  .nx-select__section > svg {
+    display: block;
+  }
+
+  /* === Теги мультивыбора === */
+  .nx-select__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 2px 3px 2px 8px;
+    /* Концентрично скруглению триггера. */
+    border-radius: max(0px, calc(var(--nx-select-radius) - 6px));
+    background: var(--nx-surface-hover);
+    color: var(--nx-fg);
+    font-size: calc(var(--nx-select-font-size) - 1px);
+    line-height: 1.25;
+  }
+
+  .nx-select__chip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .nx-select__chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nx-select__chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(16px * var(--nx-radius-k, 0.28));
+    background: transparent;
+    color: var(--nx-fg-subtle);
+    cursor: pointer;
+    outline: none;
+    transition:
+      color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      background-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-select__chip-remove:hover {
+    color: var(--nx-fg);
+    background: color-mix(in srgb, var(--nx-fg) 12%, transparent);
+  }
+
+  .nx-select__chip-remove > svg {
+    display: block;
+  }
+
+  /* === Встроенные контролы (очистка, шеврон) === */
+  .nx-select__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  /* Кнопка очистки не добавляет фоновую заливку при наведении — меняется
+   * только цвет иконки, чтобы не было «двойного ховера» поверх триггера. */
+  .nx-select__control > button {
+    background: transparent;
+    color: var(--nx-fg-muted);
+    transition: color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-select__control > button:hover {
+    background: transparent;
+    color: var(--nx-fg);
+  }
+
+  .nx-select__chevron {
+    color: var(--nx-fg-subtle);
+  }
+
+  .nx-select__chevron > svg {
+    display: block;
+  }
+
+  /* === Ошибка / подсказка под триггером === */
+  .nx-select__feedback {
+    overflow: hidden;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--nx-fg-muted);
+  }
+
+  .nx-select__feedback--error {
+    color: var(--nx-select-error, var(--nx-coral));
+  }
+
+  /* ====================================================================== */
+  /* === Выпадающее меню (рендерится порталом в document.body) ===        */
+  /* ====================================================================== */
+  .nx-select__dropdown {
+    --nx-select-menu-padding: 4px;
+    --nx-select-menu-gap: 2px;
+    --nx-select-menu-radius: min(calc(48px * var(--nx-radius-k, 0.28)), 20px);
+    --nx-select-option-radius: max(
+      0px,
+      calc(var(--nx-select-menu-radius) - var(--nx-select-menu-padding, 4px))
+    );
+    --nx-select-option-height: 38px;
+    --nx-select-shadow:
+      0 16px 40px -16px color-mix(in srgb, color-mix(in srgb, var(--nx-fg) 40%, var(--nx-bg)) 55%, transparent),
+      0 4px 14px -8px color-mix(in srgb, color-mix(in srgb, var(--nx-fg) 40%, var(--nx-bg)) 40%, transparent);
+
+    z-index: var(--nx-select-z, 1100);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-select-menu-gap);
+    padding: var(--nx-select-menu-padding);
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-select-menu-radius);
+    background: var(--nx-surface-elevated);
+    color: var(--nx-fg);
+    /* Мягкая тень отрыва без жёстких чёрных цветов: тон считается `color-mix`
+     * от `--nx-fg` / `--nx-bg`, поэтому тень аккуратна и на тёмной, и на светлой теме. */
+    box-shadow: var(--nx-select-shadow);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    will-change: transform, opacity;
+  }
+
+  .nx-select__dropdown,
+  .nx-select__dropdown * {
+    box-sizing: border-box;
+  }
+
+  /* === Поле поиска === */
+  .nx-select__search {
+    padding: 4px;
+  }
+
+  .nx-select__search-input {
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid var(--nx-border);
+    border-radius: max(
+      0px,
+      calc(var(--nx-select-menu-radius) - var(--nx-select-menu-padding, 4px) - 2px)
+    );
+    background: var(--nx-surface);
+    color: var(--nx-fg);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.2;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    color-scheme: inherit;
+    transition: border-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  .nx-select__search-input::placeholder {
+    color: var(--nx-fg-subtle);
+  }
+
+  .nx-select__search-input:focus {
+    border-color: var(--nx-select-accent, var(--nx-accent));
+  }
+
+  /* === Скроллящийся список пунктов === */
+  .nx-select__list {
+    --nx-select-fog: 22px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--nx-select-menu-gap);
+    max-height: 260px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* Мягкое затухание у краёв при прокрутке: плотность тумана управляется
+     * переменными `--top-fog-alpha` / `--bottom-fog-alpha` из JS (как в CapsuleTabs). */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, calc(1 - var(--top-fog-alpha, 0))) 0px,
+      #000 var(--nx-select-fog),
+      #000 calc(100% - var(--nx-select-fog)),
+      rgba(0, 0, 0, calc(1 - var(--bottom-fog-alpha, 0))) 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, calc(1 - var(--top-fog-alpha, 0))) 0px,
+      #000 var(--nx-select-fog),
+      #000 calc(100% - var(--nx-select-fog)),
+      rgba(0, 0, 0, calc(1 - var(--bottom-fog-alpha, 0))) 100%
+    );
+  }
+
+  .nx-select__list::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .nx-select__list::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--nx-fg) 16%, transparent);
+  }
+
+  /* === Пункт меню === */
+  .nx-select__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: var(--nx-select-option-height);
+    margin: 0;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--nx-select-option-radius);
+    background: transparent;
+    color: var(--nx-fg);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background-color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1)),
+      color var(--nx-transition, 160ms cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  /* Наведение и навигация с клавиатуры. */
+  .nx-select__option[data-highlighted='true'] {
+    background: var(--nx-surface-hover);
+  }
+
+  /* Выбранный пункт — акцентный цвет и лёгкая подложка. */
+  .nx-select__option[data-selected='true'] {
+    color: var(--nx-accent);
+    background: color-mix(in srgb, var(--nx-accent) 12%, transparent);
+  }
+
+  .nx-select__option:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .nx-select__option-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--nx-fg-subtle);
+  }
+
+  .nx-select__option-icon > svg {
+    display: block;
+  }
+
+  .nx-select__option[data-selected='true'] .nx-select__option-icon {
+    color: var(--nx-accent);
+  }
+
+  .nx-select__option-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .nx-select__option-label {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nx-select__option-description {
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--nx-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nx-select__option[data-selected='true'] .nx-select__option-description {
+    color: color-mix(in srgb, var(--nx-accent) 75%, var(--nx-fg-muted));
+  }
+
+  /* Акцентная галочка выбранного пункта. */
+  .nx-select__option-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    color: var(--nx-accent);
+  }
+
+  .nx-select__option-check > svg {
+    display: block;
+  }
+
+  /* === Пустое состояние === */
+  .nx-select__empty {
+    padding: 12px 10px;
+    color: var(--nx-fg-muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* Уважаем системную настройку сниженной анимации. */
+  @media (prefers-reduced-motion: reduce) {
+    .nx-select__trigger,
+    .nx-select__chip-remove,
+    .nx-select__search-input,
+    .nx-select__option {
+      transition-duration: 1ms;
+    }
+  }
+}

@@ -8,3 +8,4 @@ export * from './components/CloseButton';
 export * from './components/EyeIcon';
 export * from './components/EyeButton';
 export * from './components/Switch';
+export * from './components/Select';
